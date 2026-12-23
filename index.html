@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Inquadrature – pianificatore per astrofotografia</title>
 <style>
 :root{--bg:#0b0f1a;--panel:#131a2a;--line:#27324a;--fg:#e3e9f5;--dim:#8e9ab4;--acc:#ffd54a;color-scheme:dark}
@@ -62,6 +62,33 @@ dialog label>*{display:block;width:100%;margin-top:2px;color:var(--fg);font-size
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#e3e9f5;color:#111;padding:8px 16px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
 #toast.on{opacity:1}
+@media(max-width:700px){
+body{font-size:15px;padding-bottom:env(safe-area-inset-bottom,0px)}
+header{position:sticky;top:0;z-index:5;background:var(--bg);flex-wrap:wrap;gap:6px;padding:calc(6px + env(safe-area-inset-top,0px)) 8px 6px}
+header h1,header .sp,#popout{display:none}
+header button{flex:none}
+button,input,select,textarea{font-size:16px;min-height:42px}
+input[type=checkbox]{min-height:0;width:20px;height:20px;vertical-align:middle}
+#pageFrame{grid-template-columns:minmax(0,1fr);padding:8px;gap:10px}
+#pageFrame>aside{display:contents}
+#pageFrame aside>section:nth-child(1){order:1}
+#pageFrame aside>section:nth-child(2){order:2}
+#pageFrame>div{order:3;min-width:0}
+#pageFrame aside>section:nth-child(3){order:4}
+#source,#survey{flex:1 1 100%;min-width:0}
+#rot{min-width:0}
+#mCols,#mRows,#mOv{width:58px}
+#pageNotes,#pageCal{padding:8px}
+#pageNotes>.row>*{flex:1 1 45%}
+#noteList article{grid-template-columns:minmax(0,1fr);padding:8px}
+.plot{min-width:560px}
+.plotbox,#pageFrame section{overflow-x:auto}
+.cal tbody th{min-width:120px;max-width:130px;position:sticky;left:0;background:var(--panel);z-index:1}
+dialog{padding:12px;max-height:90dvh}
+.two{grid-template-columns:1fr}
+#toast{width:92vw;text-align:center}
+}
+@media(pointer:coarse){#ninaBtn,#popout{display:none}}
 </style>
 </head>
 <body>
@@ -136,7 +163,7 @@ dialog label>*{display:block;width:100%;margin-top:2px;color:var(--fg);font-size
       <div id="empty">Cerca un oggetto per iniziare</div>
       <div id="status" hidden></div>
     </div>
-    <div class="hint">Trascina per spostare il riquadro · rotella per lo zoom</div>
+    <div class="hint">Trascina per spostare il riquadro · rotella o due dita per lo zoom</div>
     <section style="margin-top:10px">
       <h2>Altezza stanotte</h2>
       <canvas id="mainPlot" class="plot" width="1400" height="240" hidden></canvas>
@@ -574,7 +601,7 @@ function drawCatalog(ctx, m) {
   const near = CAT.filter(o => Math.abs(o.dec - view.dec) < r && (o === obj || o.maj >= minSize) && angSep(o.ra, o.dec, view.ra, view.dec) < r)
     .sort((a, b) => b.maj - a.maj).slice(0, 40);
   if (obj && obj.ids && !near.includes(obj)) near.push(obj);
-  ctx.font = '14px system-ui'; ctx.lineWidth = 1.2;
+  ctx.font = `${14 * uiScale()}px system-ui`; ctx.lineWidth = 1.2 * uiScale();
   for (const o of near) {
     const p = m.toPx(o.ra, o.dec); if (!p) continue;
     const a = Math.max(5, (o.maj || 2) / 60 * D2R * m.s / 2), b = Math.max(5, (o.min || o.maj || 2) / 60 * D2R * m.s / 2);
@@ -584,18 +611,19 @@ function drawCatalog(ctx, m) {
     ctx.fillText(o.ids[0], p[0] + Math.min(a, 40) * .7 + 4, p[1] - Math.min(b, 40) * .7);
   }
 }
+const uiScale = () => Math.max(1, .8 * canvas().width / (canvas().clientWidth || canvas().width));
 function draw() {
   const cv = canvas(), ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
   ctx.fillStyle = '#04060c'; ctx.fillRect(0, 0, W, H);
   if (!view) return;
-  const m = mapper(view, W, H);
+  const m = mapper(view, W, H), k = uiScale();
   drawBackground(ctx, m, view);
   if ($('showCat').checked) drawCatalog(ctx, m);
   const cfg = curConfig();
-  if (cfg && frame) drawFrame(ctx, m, frame, cfg, 2.5);
+  if (cfg && frame) drawFrame(ctx, m, frame, cfg, 2.5 * k);
   mosaicInfo();
   $('objBand').innerHTML = obj ? bandBadge(obj, $('bandSel').value) : '';
-  ctx.fillStyle = '#cfd8ea'; ctx.font = '14px system-ui';
+  ctx.fillStyle = '#cfd8ea'; ctx.font = `${14 * k}px system-ui`;
   ctx.fillText(`N in alto, E a sinistra · larghezza vista ${view.fov.toFixed(2)}°`, 12, H - 12);
   if (frame) {
     $('coords').textContent = `AR ${fmtRA(frame.ra)}   Dec ${fmtDec(frame.dec)}   PA ${Math.round(frame.rot)}°`;
@@ -647,9 +675,20 @@ async function doSearch(enter) {
 function setupCanvas() {
   const cv = canvas(); let drag = null;
   const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
-  cv.onpointerdown = e => { if (!frame) return; const p = pos(e), m = mapper(view, cv.width, cv.height), c = m.toPx(frame.ra, frame.dec); drag = { dx: c[0] - p[0], dy: c[1] - p[1] }; cv.setPointerCapture(e.pointerId); };
-  cv.onpointermove = e => { if (!drag) return; const p = pos(e), m = mapper(view, cv.width, cv.height); [frame.ra, frame.dec] = m.toSky(clamp(p[0] + drag.dx, 0, cv.width), clamp(p[1] + drag.dy, 0, cv.height)); draw(); };
-  cv.onpointerup = cv.onpointercancel = () => drag = null;
+  const start = e => { if (!frame) return; const p = pos(e), m = mapper(view, cv.width, cv.height), c = m.toPx(frame.ra, frame.dec); drag = { dx: c[0] - p[0], dy: c[1] - p[1] }; cv.setPointerCapture(e.pointerId); };
+  const move = e => { if (!drag) return; const p = pos(e), m = mapper(view, cv.width, cv.height); [frame.ra, frame.dec] = m.toSky(clamp(p[0] + drag.dx, 0, cv.width), clamp(p[1] + drag.dy, 0, cv.height)); draw(); };
+  const pts = new Map(); let pinch = 0;
+  const gap = () => { const [p, q] = [...pts.values()]; return Math.hypot(p.clientX - q.clientX, p.clientY - q.clientY); };
+  cv.onpointerdown = e => { pts.set(e.pointerId, e); if (pts.size === 1) return start(e); drag = null; if (pts.size === 2) pinch = gap(); };
+  cv.onpointermove = e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, e);
+    if (pts.size === 1) return move(e);
+    const d = gap(); if (!view || pts.size !== 2 || !d || !pinch) return;
+    view.fov = clamp(view.fov * pinch / d, 0.2, 60); pinch = d; draw(); scheduleLoad(500);
+  };
+  cv.onpointerup = cv.onpointercancel = e => { pts.delete(e.pointerId); drag = null; pinch = 0; };
+  addEventListener('resize', draw);
   cv.onwheel = e => { if (!view) return; e.preventDefault(); view.fov = clamp(view.fov * (e.deltaY > 0 ? 1.15 : 1 / 1.15), 0.2, 60); draw(); scheduleLoad(500); };
 }
 

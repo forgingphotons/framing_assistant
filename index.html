@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Inquadrature – pianificatore per astrofotografia</title>
 <style>
-:root{--bg:#0b0f1a;--panel:#131a2a;--line:#27324a;--fg:#e3e9f5;--dim:#8e9ab4;--acc:#ffd54a;color-scheme:dark}
+:root{--bg:#1e2023;--panel:#292c30;--line:#3d4448;--fg:#e8eeee;--dim:#9ba8a9;--acc:#4fd8c4;color-scheme:dark;accent-color:#4fd8c4}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,sans-serif}
 header{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid var(--line)}
 header h1{font-size:16px;margin:0 14px 0 0}
 header .sp{flex:1}
-button,input,select,textarea{font:inherit;color:inherit;background:#1b2438;border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+button,input,select,textarea{font:inherit;color:inherit;background:#33373c;border:1px solid var(--line);border-radius:6px;padding:6px 10px}
 button{cursor:pointer}button:hover{border-color:var(--acc)}
-button.primary,button.on{background:var(--acc);color:#141000;border-color:var(--acc);font-weight:600}
+button.primary,button.on{background:var(--acc);color:#06231f;border-color:var(--acc);font-weight:600}
 button.danger{color:#ff9a8f}
 #pageFrame{display:grid;grid-template-columns:320px 1fr;gap:12px;padding:12px}
 @media(max-width:850px){#pageFrame{grid-template-columns:1fr}}
@@ -41,7 +41,7 @@ h2{font-size:13px;margin:0 0 8px;color:var(--acc)}
 .picbox{aspect-ratio:3/2;background:#04060c;border-radius:6px;overflow:hidden;position:relative}
 .photo,.thumb{width:100%;height:100%;object-fit:contain;display:block}
 .picbox.framing .photo{display:none}
-.credit{margin-top:4px}a{color:#8fc7ff}
+.credit{margin-top:4px}a{color:#7fe3d4}
 #mCols,#mRows,#mOv{width:48px;padding:4px}
 #photoDialog{width:min(820px,96vw)}
 #phGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px;max-height:52vh;overflow:auto}
@@ -60,7 +60,7 @@ dialog::backdrop{background:#000a}
 dialog label{display:block;margin-top:8px;font-size:12px;color:var(--dim)}
 dialog label>*{display:block;width:100%;margin-top:2px;color:var(--fg);font-size:14px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#e3e9f5;color:#111;padding:8px 16px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#e8eeee;color:#111;padding:8px 16px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
 #toast.on{opacity:1}
 @media(max-width:700px){
 body{font-size:15px;padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -168,7 +168,7 @@ dialog{padding:12px;max-height:90dvh}
       <h2>Altezza stanotte</h2>
       <canvas id="mainPlot" class="plot" width="1400" height="240" hidden></canvas>
       <div class="verdict" id="mainVerdict"></div>
-      <div class="hint">Giallo: oggetto · grigio tratteggiato: Luna · rosso: altezza minima · sfondo: crepuscoli</div>
+      <div class="hint">Verde acqua: oggetto · grigio tratteggiato: Luna · rosso: altezza minima · sfondo: crepuscoli</div>
     </section>
   </div>
 </main>
@@ -189,7 +189,7 @@ dialog{padding:12px;max-height:90dvh}
     <button id="importBtn">Importa backup</button>
     <input type="file" id="importFile" accept=".json" hidden>
   </div>
-  <div class="hint" style="margin-top:6px">Giallo: oggetto · grigio tratteggiato: Luna · rosso: altezza minima · azzurro: adesso</div>
+  <div class="hint" style="margin-top:6px">Verde acqua: oggetto · grigio tratteggiato: Luna · rosso: altezza minima · bianco: adesso</div>
   <div id="noteList"></div>
 </main>
 
@@ -583,13 +583,13 @@ function drawFrame(ctx, m, fr, cfg, lw) {
   ctx.font = `bold ${lw * 7}px system-ui`;
   for (const q of panels) {
     drawPanel(ctx, m, q, cfg, lw * .7);
-    const c = m.toPx(q.ra, q.dec); if (c) { ctx.fillStyle = '#ffd54a'; ctx.fillText(q.n, c[0] + 10, c[1] - 6); }
+    const c = m.toPx(q.ra, q.dec); if (c) { ctx.fillStyle = '#4fd8c4'; ctx.fillText(q.n, c[0] + 10, c[1] - 6); }
   }
 }
 function drawPanel(ctx, m, fr, cfg, lw) {
   const p = frameCorners(fr, cfg).map(c => m.toPx(...c));
   if (p.some(q => !q)) return;
-  ctx.strokeStyle = '#ffd54a'; ctx.lineWidth = lw;
+  ctx.strokeStyle = '#4fd8c4'; ctx.lineWidth = lw;
   ctx.beginPath(); p.forEach((q, i) => i ? ctx.lineTo(...q) : ctx.moveTo(...q)); ctx.closePath(); ctx.stroke();
   // tacca: lato "alto" del sensore
   const mx = (p[0][0] + p[1][0]) / 2, my = (p[0][1] + p[1][1]) / 2, cx = (p[0][0] + p[2][0]) / 2, cy = (p[0][1] + p[2][1]) / 2;
@@ -605,7 +605,7 @@ function drawCatalog(ctx, m) {
   for (const o of near) {
     const p = m.toPx(o.ra, o.dec); if (!p) continue;
     const a = Math.max(5, (o.maj || 2) / 60 * D2R * m.s / 2), b = Math.max(5, (o.min || o.maj || 2) / 60 * D2R * m.s / 2);
-    ctx.strokeStyle = ctx.fillStyle = o === obj ? '#5ee6ff' : 'rgba(150,190,255,.65)';
+    ctx.strokeStyle = ctx.fillStyle = o === obj ? '#ffffff' : 'rgba(150,215,205,.65)';
     const n = m.toPx(...offsetPA(o.ra, o.dec, o.pa || 90, .05));
     ctx.beginPath(); ctx.ellipse(p[0], p[1], a, b, n ? Math.atan2(n[1] - p[1], n[0] - p[0]) : 0, 0, 2 * Math.PI); ctx.stroke();
     ctx.fillText(o.ids[0], p[0] + Math.min(a, 40) * .7 + 4, p[1] - Math.min(b, 40) * .7);
@@ -623,7 +623,7 @@ function draw() {
   if (cfg && frame) drawFrame(ctx, m, frame, cfg, 2.5 * k);
   mosaicInfo();
   $('objBand').innerHTML = obj ? bandBadge(obj, $('bandSel').value) : '';
-  ctx.fillStyle = '#cfd8ea'; ctx.font = `${14 * k}px system-ui`;
+  ctx.fillStyle = '#d3e4e2'; ctx.font = `${14 * k}px system-ui`;
   ctx.fillText(`N in alto, E a sinistra · larghezza vista ${view.fov.toFixed(2)}°`, 12, H - 12);
   if (frame) {
     $('coords').textContent = `AR ${fmtRA(frame.ra)}   Dec ${fmtDec(frame.dec)}   PA ${Math.round(frame.rot)}°`;
@@ -761,15 +761,15 @@ function renderPlot(cv, ra, dec, verdictEl, dateStr) {
   const X = t => L + (t - t0) / (t1 - t0) * (W - L - R), Y = a => T + (90 - a) / 90 * (H - T - B);
   for (let i = 0; i < n.pts.length - 1; i++) {
     const s = n.pts[i].sun;
-    ctx.fillStyle = s > 0 ? '#5b7fae' : s > -6 ? '#3d5a86' : s > -12 ? '#263c63' : s > -18 ? '#162542' : '#080f20';
+    ctx.fillStyle = s > 0 ? '#4d8a86' : s > -6 ? '#376663' : s > -12 ? '#2a4a4a' : s > -18 ? '#203436' : '#181b1e';
     ctx.fillRect(X(n.pts[i].t), T, X(n.pts[i + 1].t) - X(n.pts[i].t) + 1, H - T - B);
   }
   ctx.font = '11px system-ui'; ctx.lineWidth = 1;
-  for (const a of [0, 30, 60, 90]) { ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.beginPath(); ctx.moveTo(L, Y(a)); ctx.lineTo(W - R, Y(a)); ctx.stroke(); ctx.fillStyle = '#9aa7bd'; ctx.fillText(a + '°', 6, Y(a) + 4); }
+  for (const a of [0, 30, 60, 90]) { ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.beginPath(); ctx.moveTo(L, Y(a)); ctx.lineTo(W - R, Y(a)); ctx.stroke(); ctx.fillStyle = '#a5b3b4'; ctx.fillText(a + '°', 6, Y(a) + 4); }
   const h = new Date(t0); h.setMinutes(0, 0, 0);
   for (let t = h.getTime() + 3600e3; t <= t1; t += 3600e3) {
     ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.beginPath(); ctx.moveTo(X(t), T); ctx.lineTo(X(t), H - B); ctx.stroke();
-    if (new Date(t).getHours() % 2 === 0) { ctx.fillStyle = '#9aa7bd'; ctx.fillText(String(new Date(t).getHours()).padStart(2, '0'), X(t) - 6, H - 7); }
+    if (new Date(t).getHours() % 2 === 0) { ctx.fillStyle = '#a5b3b4'; ctx.fillText(String(new Date(t).getHours()).padStart(2, '0'), X(t) - 6, H - 7); }
   }
   const line = (vals, color, width, dash) => {
     ctx.save(); ctx.beginPath(); ctx.rect(L, T, W - L - R, H - T - B); ctx.clip();
@@ -778,9 +778,9 @@ function renderPlot(cv, ra, dec, verdictEl, dateStr) {
   };
   line(n.pts.map(() => minAlt()), '#ff7b6b', 1, [6, 4]);
   line(n.pts.map(p => p.moon), '#c9ccd6', 1.3, [3, 3]);
-  line(alts, '#ffd54a', 2.6);
+  line(alts, '#4fd8c4', 2.6);
   const now = Date.now();
-  if (now > t0 && now < t1) { ctx.strokeStyle = '#5ee6ff'; ctx.beginPath(); ctx.moveTo(X(now), T); ctx.lineTo(X(now), H - B); ctx.stroke(); }
+  if (now > t0 && now < t1) { ctx.strokeStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(X(now), T); ctx.lineTo(X(now), H - B); ctx.stroke(); }
   const cls = st.hours >= 3 ? 'good' : st.hours >= 1 ? 'warn' : 'bad';
   const txt = st.hours >= 3 ? 'Favorevole' : st.hours >= 1 ? 'Finestra breve' : 'Sfavorevole';
   verdictEl.innerHTML = `<span class="badge ${cls}">${txt}</span> <b>${st.hours.toFixed(1)} h</b> sopra ${minAlt()}° con cielo ${n.dark ? 'astronomicamente' : 'nauticamente'} buio` +
@@ -820,7 +820,7 @@ async function renderNotes() {
     const tc = el.querySelector('.thumb'), ctx = tc.getContext('2d');
     const paint = img => {
       ctx.fillStyle = '#04060c'; ctx.fillRect(0, 0, 720, 480);
-      if (img) ctx.drawImage(img, 0, 0, 720, 480); else { ctx.fillStyle = '#7d8aa3'; ctx.font = '22px system-ui'; ctx.fillText('Cielo non disponibile', 250, 40); }
+      if (img) ctx.drawImage(img, 0, 0, 720, 480); else { ctx.fillStyle = '#849394'; ctx.font = '22px system-ui'; ctx.fillText('Cielo non disponibile', 250, 40); }
       drawFrame(ctx, mapper(n.view, 720, 480), n.frame, n.config, 4);
     };
     paint(null);
@@ -1268,7 +1268,7 @@ async function renderCalendar() {
   for (const { n, st } of rows) {
     const tr = document.createElement('tr');
     tr.innerHTML = `<th title="${esc(n.config.name)}">${esc(n.name)}<br>${bandBadge(n.obj, n.band)}</th>` +
-      order.map(b => { const v = st.avg[b]; return `<td data-b="${b}" style="background:rgba(70,190,120,${Math.min(1, v / 7).toFixed(2)})" title="${MONTHS[b >> 1]} ${b % 2 ? '16–fine' : '1–15'}: ${v.toFixed(1)} h a notte">${v >= .5 ? Math.round(v) : ''}</td>`; }).join('') +
+      order.map(b => { const v = st.avg[b]; return `<td data-b="${b}" style="background:rgba(45,180,165,${Math.min(1, v / 7).toFixed(2)})" title="${MONTHS[b >> 1]} ${b % 2 ? '16–fine' : '1–15'}: ${v.toFixed(1)} h a notte">${v >= .5 ? Math.round(v) : ''}</td>`; }).join('') +
       `<td class="best">${bestPeriod(st.avg)}</td>`;
     tr.onclick = e => {
       const b = e.target.dataset.b; if (b === undefined || !st.best[b]) return;
